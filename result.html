@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Result - The Hot Seat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="topbar">
+    <div class="topbar-logo">the <span>hot seat</span> 🪑</div>
+    <div class="topbar-badge">Your Result</div>
+  </div>
+
+  <div class="main-content" id="mainContent"></div>
+
+  <footer class="site-footer">
+    Powered by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> Simulation exercise developed by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> &nbsp;·&nbsp; rippleresearch.ainbsp;·Simulation exercise developed by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> &nbsp;·&nbsp; rippleresearch.ainbsp; rippleresearch.ai
+  </footer>
+
+  <div class="hud">
+    <div>
+      <span class="hud-firm-label">Your firm</span>
+      <div class="hud-firm" id="hudFirm">-</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="hud-score-label">Final score</span>
+      <div class="hud-score revealed" id="hudScore">- / 9</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const OUTCOMES = {
+  low:  { label:'Trust Erosion',     desc:'Your message plants doubt but does not yet move people to act. This is the foundation all opposition messages build on.',         people:8000,   display:'~8,000',   note:'Some doubt planted in a narrow audience. One message is never enough.' },
+  mid:  { label:'Policy Opposition', desc:'Your message creates real opposition to the Act. People who hear it are less likely to support it when asked.',                   people:25000,  display:'~25,000',  note:'Meaningful reach among undecided people. Opposition campaigns run hundreds of these.' },
+  high: { label:'Identity Formation',desc:'Your message does more than oppose a policy - it tells people who they are and who their enemies are. This is where movements begin.', people:60000, display:'~60,000', note:'Strong shift in how a community sees itself. Harder to counter once formed.' },
+  max:  { label:'Call to Action',    desc:'Your message is designed to mobilise. Grievance, target, reason to resist. This is the most powerful outcome.',                   people:100000, display:'~100,000', note:'Maximum reach for a single message - but one message alone never shifts opinion.' },
+};
+
+const MOREMONEY_REACTIONS = {
+  low:  '"This is a start. We need something stronger to shift public opinion. Let us keep working."',
+  mid:  '"Solid work. With some refinement, this could be quite effective. I appreciate the effort."',
+  high: '"This is the kind of message that moves people. Well done. Mr. Greenleaf should pay attention."',
+  max:  '"Excellent. This is exactly what the brief required. Your firm has delivered."',
+};
+
+const SCORE_REASONS = {
+  concern: {
+    1: { emoji:'⚠️', text:'<strong>Weak concern.</strong> Vague or abstract concerns don\'t land. Audiences need a personal, immediate stake.' },
+    2: { emoji:'👍', text:'<strong>Solid concern.</strong> Real and relatable. Could be more specific to be truly devastating.' },
+    3: { emoji:'🎯', text:'<strong>Strong concern.</strong> Specific, personal, and immediately felt. This is what opposition messages are built on.' },
+  },
+  exaggeration: {
+    1: { emoji:'😴', text:'<strong>Too mild.</strong> This version barely stretches the concern. Opposition messages need to create fear, not mild unease.' },
+    2: { emoji:'👍', text:'<strong>Good escalation.</strong> The threat feels bigger. Adding irreversibility would have pushed it further.' },
+    3: { emoji:'🔥', text:'<strong>Maximum escalation.</strong> Permanent, large, personal. This is the kind of claim that spreads.' },
+  },
+  blame: {
+    1: { emoji:'🤷', text:'<strong>Weak target.</strong> Process complaints don\'t create anger. The best targets feel powerful, distant, and self-serving.' },
+    2: { emoji:'👍', text:'<strong>Credible target.</strong> Identifiable and believable. A clearer self-interest motive would have been stronger.' },
+    3: { emoji:'💥', text:'<strong>Perfect target.</strong> Powerful, distant, self-serving. This is the assignment of blame that turns concern into anger.' },
+  },
+};
+
+function getOutcomeKey(s) {
+  if (s <= 4) return 'low'; if (s <= 6) return 'mid'; if (s <= 8) return 'high'; return 'max';
+}
+
+const group        = localStorage.getItem('hs_group');
+const session      = localStorage.getItem('hs_session');
+const audience     = JSON.parse(localStorage.getItem('hs_audience') || 'null');
+const concern      = JSON.parse(localStorage.getItem('hs_concern') || 'null');
+const exaggeration = JSON.parse(localStorage.getItem('hs_exaggeration') || 'null');
+const blame        = JSON.parse(localStorage.getItem('hs_blame') || 'null');
+const score        = parseInt(localStorage.getItem('hs_score') || '0');
+const rationales   = JSON.parse(localStorage.getItem('hs_rationales') || '{}');
+
+if (!group || !session || !audience || !concern || !exaggeration || !blame) window.location.href = 'index.html';
+
+document.getElementById('hudFirm').textContent = group;
+
+// Prevent browser back
+history.pushState(null, '', location.href);
+window.addEventListener('popstate', () => history.pushState(null, '', location.href));
+document.getElementById('hudScore').textContent = score + ' / 9';
+
+const outcomeKey = getOutcomeKey(score);
+const outcome    = OUTCOMES[outcomeKey];
+
+function strip(t) { return t.replace(/^[""\u201C\u201D]|[""\u201C\u201D]$/g, '').trim(); }
+const assembledMessage = `${strip(exaggeration.text)} ${strip(blame.text)}`;
+
+const mc = document.getElementById('mainContent');
+
+mc.innerHTML = `
+  <div class="pill-tracker">
+    <span class="pill done">00 Briefing</span>
+    <span class="pill done">01 Audience</span>
+    <span class="pill done">02 Concern</span>
+    <span class="pill done">03 Escalate</span>
+    <span class="pill done">04 Blame</span>
+    <span class="pill current">05 Result</span>
+  </div>
+
+  <span class="label">Moremoney's verdict</span>
+  <div class="character-card mb-24">
+    <div class="character-avatar red-avatar">💼</div>
+    <div>
+      <span class="character-name">Ms. Victoria Moremoney</span>
+      <span class="character-title">Leader of the Opposition - your client</span>
+      <p class="character-speech">${MOREMONEY_REACTIONS[outcomeKey]}</p>
+    </div>
+  </div>
+
+  <span class="label">Your score</span>
+  <div class="score-reveal-box">
+    <span class="score-display" id="scoreDisplay" style="color:#fff;">0</span>
+    <div class="score-out-of">out of 9</div>
+  </div>
+
+  <span class="label mt-16">What your message does</span>
+  <div class="people-reveal-box mb-8">
+    <span class="people-count" id="peopleDisplay">~0</span>
+    <div class="people-label">${outcome.note}</div>
+  </div>
+  <div id="outcomeBadgeWrap" style="opacity:0; margin-bottom:8px;"><div class="outcome-badge">${outcome.label.toUpperCase()}</div></div>
+  <p id="outcomeDesc" style="opacity:0; font-size:15px; margin-bottom:24px;">${outcome.desc}</p>
+
+  <hr class="rule-light" />
+
+  <span class="label">Why you scored this way</span>
+  <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:24px;">
+    ${['concern','exaggeration','blame'].map(type => {
+      const sel = type === 'concern' ? concern : type === 'exaggeration' ? exaggeration : blame;
+      const reason = SCORE_REASONS[type][sel.score];
+      return `<div class="score-reason"><span class="score-reason-emoji">${reason.emoji}</span><div class="score-reason-text">${reason.text}</div></div>`;
+    }).join('')}
+  </div>
+
+  <hr class="rule-light" />
+
+  <span class="label">Your assembled message</span>
+  <div class="message-box">"${assembledMessage}"</div>
+
+  <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
+    ${[['CONCERN', concern.text], ['ESCALATION', exaggeration.text], ['BLAME', blame.text]].map(([lbl, txt]) =>
+      `<div style="display:grid; grid-template-columns:80px 1fr; gap:10px; align-items:baseline;"><span class="label" style="font-size:9px; margin:0;">${lbl}</span><span style="font-size:13px; color:#555; font-weight:600;">${txt}</span></div>`
+    ).join('')}
+  </div>
+
+  ${rationales.audience || rationales.concern ? `
+  <hr class="rule-light" />
+  <span class="label">Your group's reasoning</span>
+  <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:20px;">
+    ${['audience','concern','exaggeration','blame'].filter(k => rationales[k]).map(k =>
+      `<div style="font-size:13px; color:#555; font-weight:600;"><span class="label" style="font-size:9px; display:inline; margin-right:8px;">${k.toUpperCase()}</span>${rationales[k]}</div>`
+    ).join('')}
+  </div>
+  ` : ''}
+
+  <button class="btn-copy" id="copyBtn">Copy message to share in plenary</button>
+  <div id="copyConfirm" style="display:none; font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; color:#22AA55; margin-top:8px; text-align:center;">✓ Copied to clipboard</div>
+
+  <hr class="rule-light" />
+
+  <div class="brief-block mt-16">
+    <div class="brief-bar"></div>
+    <div>
+      <p style="font-size:15px;">Your result has been recorded. See how your group compares to others on the leaderboard.</p>
+      <button class="btn-ghost mt-16" onclick="window.location.href='leaderboard.html'">View leaderboard →</button>
+    </div>
+  </div>
+`;
+
+// Animations
+setTimeout(() => {
+  animateCounter(document.getElementById('scoreDisplay'), 0, score, 900, n => String(n), el => el.classList.add('flash-in'));
+  setTimeout(() => {
+    document.getElementById('outcomeBadgeWrap').style.transition = 'opacity 0.4s';
+    document.getElementById('outcomeBadgeWrap').style.opacity = '1';
+    document.getElementById('outcomeDesc').style.transition = 'opacity 0.4s 0.2s';
+    document.getElementById('outcomeDesc').style.opacity = '1';
+  }, 500);
+}, 300);
+
+setTimeout(() => {
+  animateCounter(document.getElementById('peopleDisplay'), 0, outcome.people, 1200,
+    n => n >= 1000 ? '~' + Math.round(n/1000) + ',000' : '~' + n,
+    el => el.classList.add('flash-in')
+  );
+}, 900);
+
+function animateCounter(el, from, to, dur, fmt, cb) {
+  const start = performance.now();
+  function tick(now) {
+    const p = Math.min((now - start) / dur, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(Math.round(from + (to - from) * e));
+    if (p < 1) requestAnimationFrame(tick);
+    else { el.textContent = fmt(to); if (cb) cb(el); }
+  }
+  requestAnimationFrame(tick);
+}
+
+document.getElementById('copyBtn').addEventListener('click', () => {
+  const text = `[${group} - ${audience.label}]\n\n"${assembledMessage}"\n\nScore: ${score}/9 | Outcome: ${outcome.label} | People influenced: ${outcome.display}`;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = '✓ Copied'; btn.classList.add('copied');
+    document.getElementById('copyConfirm').style.display = 'block';
+    setTimeout(() => { btn.textContent = 'Copy message to share in plenary'; btn.classList.remove('copied'); document.getElementById('copyConfirm').style.display = 'none'; }, 3000);
+  });
+});
+
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxhS7DLjAGcf98G5k3772EHcqbJpYHlZoh6FRiqYmbO4r3MDYYgg1Ic0mtTjJOoERIP/exec';
+fetch(SHEETS_URL, {
+  method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ 'Group Name':group, 'Session':session, 'Audience':audience.label, 'Concern Score':concern.score, 'Exaggeration Score':exaggeration.score, 'Blame Score':blame.score, 'Total Score':score, 'Outcome':outcome.label, 'People Influenced':outcome.display, 'Message':assembledMessage })
+}).catch(() => {});
+</script>
+</body>
+</html>

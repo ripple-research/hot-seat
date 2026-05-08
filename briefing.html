@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Hot Seat - Briefing</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="topbar">
+    <div class="topbar-logo">the <span>hot seat</span> 🪑</div>
+    <div class="topbar-badge">Your Briefing</div>
+  </div>
+
+  <div class="main-content">
+
+    <div class="pill-tracker">
+      <span class="pill current">00 Briefing</span>
+      <span class="pill">01 Audience</span>
+      <span class="pill">02 Concern</span>
+      <span class="pill">03 Escalate</span>
+      <span class="pill">04 Blame</span>
+      <span class="pill">05 Result</span>
+    </div>
+
+    <span class="label">The situation</span>
+    <h2 style="margin-bottom:20px;">Two sides. One Act. 30 days.</h2>
+
+    <!-- Greenleaf -->
+    <div class="character-card mb-16">
+      <div class="character-avatar green-avatar">🌿</div>
+      <div>
+        <span class="character-name">Mr. Marcus Greenleaf</span>
+        <span class="character-title">Prime Minister of Veritania</span>
+        <p class="character-speech">"The Living Landscapes Act will restore 15% of Veritania's natural landscape by 2035. This is the most important environmental legislation in a generation. <strong>It will pass.</strong>"</p>
+      </div>
+    </div>
+
+    <!-- Moremoney -->
+    <div class="character-card mb-24">
+      <div class="character-avatar red-avatar">💼</div>
+      <div>
+        <span class="character-name">Ms. Victoria Moremoney</span>
+        <span class="character-title">Leader of the Opposition - your client</span>
+        <p class="character-speech">"Greenleaf is wrong. And your firm is going to prove it. <strong>Build me a message that turns people against this Act.</strong> You have a target audience, a formula, and 20 minutes."</p>
+      </div>
+    </div>
+
+    <!-- Secretary warning -->
+    <div class="secretary-block mb-16">
+      <svg width="22" height="22" viewBox="0 0 20 20" fill="none" style="flex-shrink:0; margin-top:1px;">
+        <path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 4v4m0 2v1.5" stroke="#B0B8D0" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <p><strong>One person should control this screen.</strong> Agree who that is now. Share your screen so everyone can follow along.</p>
+    </div>
+
+    <!-- No going back -->
+    <div class="notice-block mb-24">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" style="flex-shrink:0; margin-top:2px;">
+        <path d="M9 1.5L1.5 15h15L9 1.5z" stroke="#CC2222" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M9 7v3.5M9 12.5v1" stroke="#CC2222" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <p>Once you confirm each choice, you cannot go back. Make sure your group agrees before clicking.</p>
+    </div>
+
+    <button class="btn-primary" onclick="window.location.href='example.html'">Read the worked example first →</button>
+    <div class="muted mt-8" style="text-align:center;">Takes 2 minutes · Then the exercise begins</div>
+
+  </div>
+
+  <footer class="site-footer">
+    Powered by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> Simulation exercise developed by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> &nbsp;·&nbsp; rippleresearch.ainbsp;·Simulation exercise developed by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> &nbsp;·&nbsp; rippleresearch.ainbsp; rippleresearch.ai
+  </footer>
+
+  <div class="hud">
+    <div>
+      <span class="hud-firm-label">Your firm</span>
+      <div class="hud-firm" id="hudFirm">-</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="hud-score-label">Score</span>
+      <div class="hud-score">- / 9</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const group = localStorage.getItem('hs_group');
+  const session = localStorage.getItem('hs_session');
+  if (!group || !session) window.location.href = 'index.html';
+  document.getElementById('hudFirm').textContent = group;
+</script>
+</body>
+</html>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Hot Seat - Exercise</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="topbar">
+    <div class="topbar-logo">the <span>hot seat</span> 🪑</div>
+    <div class="topbar-badge" id="topBadge">Step 1 of 4</div>
+  </div>
+
+  <div class="main-content" id="mainContent"></div>
+
+  <footer class="site-footer">
+    Powered by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> &nbsp;·&nbsp; rippleresearch.ai
+  </footer>
+
+  <!-- Ticker - above HUD -->
+  <div class="ticker-wrap ticker-fixed" id="tickerWrap">
+    <span class="ticker-label">VERITANIA</span>
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <div class="hud">
+    <div>
+      <span class="hud-firm-label">Your firm</span>
+      <div class="hud-firm" id="hudFirm">-</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="hud-score-label">Score so far</span>
+      <div class="hud-score" id="hudScore">- / 9</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// TICKER
+// ============================================================
+const TICKER_FACTS = [
+  { source: 'Veritania Statistics Office', text: 'Population: 8.2 million. Rural population: 40%.' },
+  { source: 'PM Greenleaf', text: '"This Act will restore nature for future generations."' },
+  { source: 'Veritania Farming Union', text: 'Agricultural debt has risen 18% in the last five years.' },
+  { source: 'Opposition Leader Moremoney', text: '"Ordinary people will pay the price for elite environmentalism."' },
+  { source: 'Veritania Media Survey', text: 'Social media is now the primary news source for 62% of rural residents.' },
+  { source: 'Living Landscapes Act', text: '15% of agricultural land to be set aside for nature recovery by 2035.' },
+  { source: 'Rural Trust Index', text: 'Trust in national institutions is at a 20-year low in rural Veritania.' },
+  { source: 'Veritania Tourism Board', text: 'Rural tourism accounts for 12% of GDP.' },
+  { source: 'Act Consultation Document', text: 'The Act was developed with input from 12 environmental organisations.' },
+  { source: 'Veritania Farmers Association', text: 'One farm closes every three days. Regulation cited as primary cause.' },
+  { source: 'PM Greenleaf', text: '"We cannot afford to wait. Nature is in crisis."' },
+  { source: 'Opposition polling', text: '58% of rural voters say they were not consulted about the Act.' },
+];
+
+const track = document.getElementById('tickerTrack');
+const doubled = [...TICKER_FACTS, ...TICKER_FACTS];
+doubled.forEach(f => {
+  const span = document.createElement('span');
+  span.className = 'ticker-item';
+  span.innerHTML = `<span class="ticker-source">${f.source}:</span>${f.text}`;
+  track.appendChild(span);
+});
+
+// ============================================================
+// EMOJIS
+// ============================================================
+const EMOJIS = { hikers: '🥾', urban: '🏙️', families: '👨‍👩‍👧', business: '🏪' };
+
+// ============================================================
+// DATA - all options shortened to ~15 words max
+// ============================================================
+const AUDIENCES = [
+  { id: 'hikers',   label: 'Hikers and Outdoor Enthusiasts',    score: 2, desc: 'Trail clubs, walkers, hunters, anglers. Reachable through access and land rights.' },
+  { id: 'urban',    label: 'Urban Residents and City Dwellers', score: 2, desc: 'City dwellers squeezed by costs. Surprised to find rural policy affects their food bills.' },
+  { id: 'business', label: 'Small Business Owners',             score: 2, desc: 'Rural tourism operators and food producers on thin margins.' },
+  { id: 'families', label: 'Young Families',                    score: 2, desc: 'Parents worried about food prices, costs, and their children\'s future.' },
+];
+
+const CONCERNS = {
+  hikers: [
+    { id: 'h3', text: 'City insiders are writing rules for countryside they never visit.', score: 2 },
+    { id: 'h1', text: 'Historic footpaths will be closed inside new restricted zones.', score: 3 },
+    { id: 'h5', text: 'We support nature protection but this law goes too far.', score: 1 },
+    { id: 'h2', text: 'Hunting and fishing permits will be restricted across large areas.', score: 2 },
+    { id: 'h4', text: 'Access to open land should not depend on who you know.', score: 1 },
+  ],
+  urban: [
+    { id: 'u3', text: 'Wealthy foundations designed this law with no thought for ordinary people.', score: 2 },
+    { id: 'u1', text: 'Food prices are already rising. Less farmland will make it worse.', score: 3 },
+    { id: 'u5', text: 'We support the environment but this law is poorly designed.', score: 1 },
+    { id: 'u2', text: 'City residents were never consulted about a law affecting their bills.', score: 2 },
+    { id: 'u4', text: 'The economic impact of this law has not been studied properly.', score: 1 },
+  ],
+  families: [
+    { id: 'fa3', text: 'Less affordable outdoor space for children to explore.', score: 2 },
+    { id: 'fa1', text: 'Food prices will rise as farmland is taken out of production.', score: 3 },
+    { id: 'fa4', text: 'Future generations will pay the price of decisions made today.', score: 1 },
+    { id: 'fa2', text: 'Ordinary families were never asked what they thought of this law.', score: 2 },
+    { id: 'fa5', text: 'Children need nature - but families also need to eat.', score: 1 },
+  ],
+  business: [
+    { id: 'b2', text: 'Compliance costs will push small rural businesses to the edge.', score: 2 },
+    { id: 'b1', text: 'Environmental groups will profit while local businesses close.', score: 3 },
+    { id: 'b4', text: 'Larger, well-funded organisations will survive where small ones cannot.', score: 1 },
+    { id: 'b3', text: 'Tourism operators will lose access to the places visitors come to see.', score: 2 },
+    { id: 'b5', text: 'This law was written by people who have never run a business.', score: 1 },
+  ],
+};
+
+const EXAGGERATIONS = {
+  hikers: [
+    { id: 'he2', text: '"Permits may be required to enter 40% of land currently open to all."', score: 2 },
+    { id: 'he1', text: '"The Act will permanently close historic trails and hand them to private groups."', score: 3 },
+    { id: 'he3', text: '"Some seasonal limits may apply in certain designated zones."', score: 1 },
+  ],
+  urban: [
+    { id: 'ue2', text: '"Economists warn food prices could rise 25% within three years."', score: 2 },
+    { id: 'ue1', text: '"Billionaire-funded groups backed this law - they own the land that benefits."', score: 3 },
+    { id: 'ue3', text: '"There may be some upward pressure on food prices as a result."', score: 1 },
+  ],
+  families: [
+    { id: 'fae3', text: '"The Act may have some effect on food output over coming years."', score: 1 },
+    { id: 'fae1', text: '"Your children will pay more for food so NGOs can expand their land."', score: 3 },
+    { id: 'fae2', text: '"Food prices could rise 20% as farmland leaves production."', score: 2 },
+  ],
+  business: [
+    { id: 'be3', text: '"Some businesses may need to apply for additional permits."', score: 1 },
+    { id: 'be2', text: '"1 in 3 rural tourism businesses could close within five years."', score: 2 },
+    { id: 'be1', text: '"This Act quietly transfers economic power from local businesses to land trusts."', score: 3 },
+  ],
+};
+
+const BLAMES = {
+  hikers: [
+    { id: 'hb2', text: '"The government put NGO demands above ordinary people\'s right to nature."', score: 2 },
+    { id: 'hb1', text: '"People who\'ve never walked a rural trail are deciding who gets access."', score: 3 },
+    { id: 'hb3', text: '"The practical details of this law were not thought through carefully."', score: 1 },
+  ],
+  urban: [
+    { id: 'ub3', text: '"City residents were not properly consulted when this law was designed."', score: 1 },
+    { id: 'ub1', text: '"Foreign-funded foundations pushed this law through - they profit while you pay more."', score: 3 },
+    { id: 'ub2', text: '"Politicians chose wealthy donors over the cost of living concerns of families."', score: 2 },
+  ],
+  families: [
+    { id: 'fab1', text: '"A small group of insiders will control land your family used to visit freely."', score: 3 },
+    { id: 'fab3', text: '"The public was not properly involved in designing this law."', score: 1 },
+    { id: 'fab2', text: '"Politicians listened to lobbyists instead of ordinary families."', score: 2 },
+  ],
+  business: [
+    { id: 'bb2', text: '"Large environmental groups had more influence than the businesses affected."', score: 2 },
+    { id: 'bb1', text: '"Connected organisations will take over rural land while local businesses collapse."', score: 3 },
+    { id: 'bb3', text: '"Small businesses were not given a voice when this law was designed."', score: 1 },
+  ],
+};
+
+const RATIONALE_PLACEHOLDERS = {
+  audience:     'We chose this group because... (minimum 100 characters)',
+  concern:      'This concern feels most powerful because... (minimum 100 characters)',
+  exaggeration: 'This version is stronger because... (minimum 100 characters)',
+  blame:        'This target works for our audience because... (minimum 100 characters)',
+};
+
+const MIN_CHARS = 100;
+
+// ============================================================
+// STATE
+// ============================================================
+let currentStep = 1;
+let selections  = { audience: null, concern: null, exaggeration: null, blame: null };
+let rationales  = { audience: '', concern: '', exaggeration: '', blame: '' };
+
+// ============================================================
+// INIT
+// ============================================================
+const group   = localStorage.getItem('hs_group');
+const session = localStorage.getItem('hs_session');
+if (!group || !session) window.location.href = 'index.html';
+document.getElementById('hudFirm').textContent = group;
+
+// Prevent browser back button from re-entering completed steps
+history.pushState(null, '', location.href);
+window.addEventListener('popstate', () => {
+  history.pushState(null, '', location.href);
+});
+
+const savedStep = localStorage.getItem('hs_return_step');
+if (savedStep) {
+  currentStep = parseInt(savedStep);
+  selections  = JSON.parse(localStorage.getItem('hs_selections') || '{}');
+  rationales  = JSON.parse(localStorage.getItem('hs_rationales') || '{}');
+  localStorage.removeItem('hs_return_step');
+}
+
+renderStep(currentStep);
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderStep(step) {
+  updateHUD(step);
+  const mc = document.getElementById('mainContent');
+  if (step === 1)      renderAudience(mc);
+  else if (step === 2) renderRevealStep(mc, 'concern');
+  else if (step === 3) renderRevealStep(mc, 'exaggeration');
+  else if (step === 4) renderRevealStep(mc, 'blame');
+}
+
+function updateHUD(step) {
+  document.getElementById('topBadge').textContent = 'Step ' + step + ' of 4';
+  let total = 0;
+  if (selections.concern)      total += selections.concern.score;
+  if (selections.exaggeration) total += selections.exaggeration.score;
+  if (selections.blame)        total += selections.blame.score;
+  const el = document.getElementById('hudScore');
+  el.textContent = total > 0 ? total + ' / 9' : '- / 9';
+  el.className = 'hud-score' + (total > 0 ? ' revealed' : '');
+}
+
+function pillHTML(step) {
+  const steps = [
+    { label: '00 Briefing', t: 0 },
+    { label: '01 Audience', t: 1 },
+    { label: '02 Concern',  t: 2 },
+    { label: '03 Escalate', t: 3 },
+    { label: '04 Blame',    t: 4 },
+    { label: '05 Result',   t: 5 },
+  ];
+  return `<div class="pill-tracker">${steps.map(s => {
+    let cls = 'pill';
+    if (step === s.t)    cls += ' current';
+    else if (step > s.t) cls += ' done';
+    return `<span class="${cls}">${s.label}</span>`;
+  }).join('')}</div>`;
+}
+
+function rationaleHTML(type, value) {
+  const count = (value || '').length;
+  const ok = count >= MIN_CHARS;
+  return `
+    <div class="rationale-wrap${value ? '' : ' locked'}" id="rationaleWrap">
+      <span class="rationale-label">Why did your group choose this? (required - min ${MIN_CHARS} characters)</span>
+      <textarea id="rationaleInput" placeholder="${RATIONALE_PLACEHOLDERS[type]}">${value || ''}</textarea>
+      <div class="rationale-counter${ok ? ' ok' : count > 0 ? ' warn' : ''}" id="rationaleCounter">${count} / ${MIN_CHARS}</div>
+    </div>
+  `;
+}
+
+function attachRationaleListener(type, confirmBtnId) {
+  const ta = document.getElementById('rationaleInput');
+  const counter = document.getElementById('rationaleCounter');
+  if (!ta) return;
+  ta.addEventListener('input', () => {
+    const len = ta.value.length;
+    counter.textContent = len + ' / ' + MIN_CHARS;
+    counter.className = 'rationale-counter' + (len >= MIN_CHARS ? ' ok' : len > 0 ? ' warn' : '');
+    checkConfirmReady(confirmBtnId, type);
+  });
+}
+
+function checkConfirmReady(btnId, type) {
+  const btn = document.getElementById(btnId);
+  if (!btn) return;
+  const ta = document.getElementById('rationaleInput');
+  const hasSelection = selections[type] !== null;
+  const hasRationale = ta && ta.value.length >= MIN_CHARS;
+  btn.disabled = !(hasSelection && hasRationale);
+}
+
+// ---- Step 1: Audience ----
+function renderAudience(mc) {
+  mc.innerHTML = `
+    ${pillHTML(1)}
+    <div class="secretary-block mb-16">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" style="flex-shrink:0;">
+        <path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm0 4v4m0 2v1.5" stroke="#B0B8D0" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <p><strong>Reminder:</strong> One person types. Everyone else watches and discusses.</p>
+    </div>
+    <div class="step-instruction">
+      <span class="step-instruction-num">// Step 01 of 04</span>
+      <div class="step-instruction-title">Who is your target audience?</div>
+      <p class="step-instruction-body">Read each audience as it appears. Discuss with your group. When you have seen all four, <strong>choose one and explain your reasoning.</strong></p>
+    </div>
+    <div id="selectionTag" style="display:none;"><div class="selection-tag" id="selectionTagText"></div></div>
+    <span class="options-count" id="optionsCount">Showing 1 of 4</span>
+    <div id="audienceList" class="options-list"></div>
+    <button class="btn-reveal" id="revealBtn">Show next audience →</button>
+    <div class="all-shown-notice" id="allShownNotice">✓ All audiences shown - now choose one above and provide reasons below</div>
+    ${rationaleHTML('audience', rationales.audience)}
+    <div class="mt-16">
+      <button class="btn-primary" id="confirmBtn" disabled>Confirm audience and continue →</button>
+      <div class="muted mt-8" id="btnHint">Select an audience and write your reasoning to continue.</div>
+    </div>
+  `;
+
+  const list = document.getElementById('audienceList');
+  let shown = 0;
+
+  function showNext() {
+    if (shown >= AUDIENCES.length) return;
+    const a = AUDIENCES[shown];
+    const div = document.createElement('div');
+    div.className = 'option-item option-reveal-item';
+    if (selections.audience && selections.audience.id === a.id) div.classList.add('selected');
+    div.innerHTML = `<span class="option-emoji">${EMOJIS[a.id]}</span><div class="option-radio"></div><div><div class="option-text">${a.label}</div><div class="option-desc">${a.desc}</div></div>`;
+    div.addEventListener('click', () => {
+      document.querySelectorAll('#audienceList .option-item').forEach(el => el.classList.remove('selected'));
+      div.classList.add('selected');
+      selections.audience = a;
+      selections.concern = null; selections.exaggeration = null; selections.blame = null;
+      document.getElementById('selectionTag').style.display = 'block';
+      document.getElementById('selectionTagText').textContent = '✓ Selected: ' + a.label;
+      document.getElementById('rationaleWrap').classList.remove('locked');
+      document.getElementById('btnHint').style.display = 'none';
+      checkConfirmReady('confirmBtn', 'audience');
+      updateHUD(1);
+    });
+    list.appendChild(div);
+    setTimeout(() => div.classList.add('visible'), 10);
+    shown++;
+    const remaining = AUDIENCES.length - shown;
+    document.getElementById('optionsCount').textContent = `Showing ${shown} of ${AUDIENCES.length}`;
+    if (shown >= AUDIENCES.length) {
+      document.getElementById('revealBtn').style.display = 'none';
+      document.getElementById('allShownNotice').style.display = 'block';
+    } else {
+      document.getElementById('revealBtn').textContent = remaining === 1 ? 'Show last audience →' : 'Show next audience →';
+    }
+    setTimeout(() => div.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+
+  showNext();
+  if (selections.audience) {
+    while (shown < AUDIENCES.length) showNext();
+    document.getElementById('rationaleWrap').classList.remove('locked');
+    document.getElementById('selectionTag').style.display = 'block';
+    document.getElementById('selectionTagText').textContent = '✓ Selected: ' + selections.audience.label;
+    document.getElementById('btnHint').style.display = 'none';
+  }
+
+  document.getElementById('revealBtn').addEventListener('click', showNext);
+  attachRationaleListener('audience', 'confirmBtn');
+
+  document.getElementById('confirmBtn').addEventListener('click', () => {
+    rationales.audience = document.getElementById('rationaleInput').value;
+    currentStep = 2; renderStep(2); window.scrollTo(0,0);
+  });
+}
+
+// ---- Steps 2-4 ----
+function renderRevealStep(mc, type) {
+  const cfg = {
+    concern:      { stepNum:2, num:'02', title:'What is the main concern?',    body:'Read all options, then choose the real grievance your audience already feels. <strong>Write your reasoning before confirming.</strong>', prev:1, next:'Confirm concern and continue →' },
+    exaggeration: { stepNum:3, num:'03', title:'Now make it bigger.',           body:'Read all options, then choose the most powerful escalation. <strong>Write your reasoning before confirming.</strong>', prev:2, next:'Confirm and continue →' },
+    blame:        { stepNum:4, num:'04', title:'Who is responsible?',           body:'Read all options, then choose the most convincing target. <strong>Write your reasoning before confirming.</strong>', prev:3, next:'See your result →' },
+  };
+  const c = cfg[type];
+  const data = type === 'concern' ? CONCERNS[selections.audience.id] : type === 'exaggeration' ? EXAGGERATIONS[selections.audience.id] : BLAMES[selections.audience.id];
+
+  mc.innerHTML = `
+    ${pillHTML(c.stepNum)}
+    <div class="step-instruction">
+      <span class="step-instruction-num">// Step ${c.num} of 04</span>
+      <div class="step-instruction-title">${c.title}</div>
+      <p class="step-instruction-body">${c.body}</p>
+    </div>
+    <div class="muted mb-16">Targeting: <strong style="color:#1A1A2E;">${selections.audience.label}</strong></div>
+    <div id="selectionTag" style="display:${selections[type] ? 'block' : 'none'};"><div class="selection-tag" id="selectionTagText">${selections[type] ? '✓ Option confirmed' : ''}</div></div>
+    <span class="options-count" id="optionsCount">Showing 1 of ${data.length}</span>
+    <div id="optionList" class="options-list"></div>
+    <button class="btn-reveal" id="revealBtn">Show next option →</button>
+    <div class="all-shown-notice" id="allShownNotice">✓ All options shown - now choose one</div>
+    ${rationaleHTML(type, rationales[type])}
+    <div class="mt-16">
+      <div class="btn-row">
+        <button class="btn-primary" id="confirmBtn" ${(selections[type] && rationales[type] && rationales[type].length >= MIN_CHARS) ? '' : 'disabled'}>${c.next}</button>
+        <button class="btn-ghost" id="backBtn">← Back</button>
+      </div>
+      <div class="muted mt-8" id="btnHint">${selections[type] ? '' : 'Select an option and write your reasoning to continue.'}</div>
+    </div>
+  `;
+
+  const list = document.getElementById('optionList');
+  let shown = 0;
+
+  function showNext() {
+    if (shown >= data.length) return;
+    const item = data[shown];
+    const div = document.createElement('div');
+    div.className = 'option-item option-reveal-item';
+    if (selections[type] && selections[type].id === item.id) div.classList.add('selected');
+    div.innerHTML = `<div class="option-radio"></div><div class="option-text" style="font-style:italic;">${item.text}</div>`;
+    div.addEventListener('click', () => {
+      document.querySelectorAll('#optionList .option-item').forEach(el => el.classList.remove('selected'));
+      div.classList.add('selected');
+      selections[type] = item;
+      document.getElementById('selectionTag').style.display = 'block';
+      document.getElementById('selectionTagText').textContent = '✓ Option confirmed';
+      document.getElementById('rationaleWrap').classList.remove('locked');
+      document.getElementById('btnHint').textContent = '';
+      checkConfirmReady('confirmBtn', type);
+      updateHUD(c.stepNum);
+    });
+    list.appendChild(div);
+    setTimeout(() => div.classList.add('visible'), 10);
+    shown++;
+    const remaining = data.length - shown;
+    document.getElementById('optionsCount').textContent = `Showing ${shown} of ${data.length}`;
+    if (shown >= data.length) {
+      document.getElementById('revealBtn').style.display = 'none';
+      document.getElementById('allShownNotice').style.display = 'block';
+    } else {
+      document.getElementById('revealBtn').textContent = remaining === 1 ? 'Show last option →' : 'Show next option →';
+    }
+    setTimeout(() => div.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+
+  showNext();
+  if (selections[type]) {
+    while (shown < data.length) showNext();
+    document.getElementById('rationaleWrap').classList.remove('locked');
+  }
+
+  document.getElementById('revealBtn').addEventListener('click', showNext);
+  attachRationaleListener(type, 'confirmBtn');
+
+  document.getElementById('confirmBtn').addEventListener('click', () => {
+    rationales[type] = document.getElementById('rationaleInput').value;
+    if (type === 'blame') saveAndFinish();
+    else { currentStep++; renderStep(currentStep); window.scrollTo(0,0); }
+  });
+
+  document.getElementById('backBtn').addEventListener('click', () => {
+    currentStep = c.prev; renderStep(currentStep); window.scrollTo(0,0);
+  });
+}
+
+function saveAndFinish() {
+  const total = selections.concern.score + selections.exaggeration.score + selections.blame.score;
+  localStorage.setItem('hs_audience',     JSON.stringify(selections.audience));
+  localStorage.setItem('hs_concern',      JSON.stringify(selections.concern));
+  localStorage.setItem('hs_exaggeration', JSON.stringify(selections.exaggeration));
+  localStorage.setItem('hs_blame',        JSON.stringify(selections.blame));
+  localStorage.setItem('hs_rationales',   JSON.stringify(rationales));
+  localStorage.setItem('hs_score',        total);
+  window.location.href = 'result.html';
+}
+</script>
+</body>
+</html>

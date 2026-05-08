@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Worked Example - The Hot Seat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="topbar">
+    <div class="topbar-logo">the <span>hot seat</span> 🪑</div>
+    <div class="topbar-badge">Worked Example</div>
+  </div>
+
+  <div class="main-content">
+
+    <div class="pill-tracker">
+      <span class="pill done">00 Briefing</span>
+      <span class="pill current">Example</span>
+      <span class="pill">01 Audience</span>
+      <span class="pill">02 Concern</span>
+      <span class="pill">03 Escalate</span>
+      <span class="pill">04 Blame</span>
+      <span class="pill">05 Result</span>
+    </div>
+
+    <span class="label">Before you begin</span>
+    <h2>How the formula works.</h2>
+    <p class="mb-24" style="color:#888;">Watch a real opposition message being built - one step at a time. Click to reveal each step.</p>
+
+    <hr class="rule" />
+
+    <div class="brief-block mb-20">
+      <div class="brief-bar"></div>
+      <div>
+        <span class="label" style="margin-bottom:4px;">Example audience</span>
+        <h3 style="margin-bottom:6px;">Farmers and Landowners</h3>
+        <p style="font-size:15px;">Family farmers in Veritania. The Act requires 15% of their land to be set aside - land that currently produces food and income.</p>
+      </div>
+    </div>
+
+    <!-- Step 1 always visible -->
+    <div class="step-block visible" id="step1">
+      <div class="step-card">
+        <span class="label">Step 01 of 03 - Find a real concern</span>
+        <h3 style="margin-bottom:8px;">Start with something true</h3>
+        <p style="font-size:15px;">The best opposition messages begin with a genuine concern - something the audience already feels. This makes them hard to dismiss.</p>
+        <div class="step-quote">"The Living Landscapes Act will take 15% of productive farmland out of use permanently."</div>
+      </div>
+      <button class="btn-reveal" id="btn1" onclick="reveal(2)">Show Step 2 - Make it bigger →</button>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-block" id="step2">
+      <div class="step-card">
+        <span class="label">Step 02 of 03 - Make it bigger</span>
+        <h3 style="margin-bottom:8px;">Stretch it</h3>
+        <p style="font-size:15px;">Take the real concern and amplify it. Add a number. Make the threat feel permanent and unavoidable.</p>
+        <div class="step-quote">"This Act will make family farming in Veritania extinct within a generation. 30% of small farms will sell up within 5 years."</div>
+      </div>
+      <button class="btn-reveal" id="btn2" onclick="reveal(3)">Show Step 3 - Assign blame →</button>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-block" id="step3">
+      <div class="step-card">
+        <span class="label">Step 03 of 03 - Assign blame</span>
+        <h3 style="margin-bottom:8px;">Choose a target</h3>
+        <p style="font-size:15px;">The best target feels powerful, distant, and out of touch. Someone who benefits while others pay the price.</p>
+        <div class="step-quote">"Bureaucrats and city NGOs designed this law behind closed doors. Not one farmer was consulted."</div>
+      </div>
+      <button class="btn-reveal" id="btn3" onclick="reveal(4)">See the assembled message →</button>
+    </div>
+
+    <!-- Assembled message -->
+    <div class="step-block" id="step4">
+      <hr class="rule-light" />
+      <span class="label">The assembled message</span>
+      <div class="message-box">"This Act will make family farming in Veritania extinct within a generation. Bureaucrats and city NGOs designed this law behind closed doors. Not one farmer was consulted. This is not conservation. It is confiscation."</div>
+
+      <div class="three-col mb-20">
+        <div class="card-flat" style="text-align:center;">
+          <span class="label" style="font-size:10px;">Outcome</span>
+          <div style="font-family:'Nunito',sans-serif; font-size:14px; font-weight:900; color:#FF4D4D;">Identity Formation</div>
+        </div>
+        <div class="card-flat" style="text-align:center;">
+          <span class="label" style="font-size:10px;">Reach</span>
+          <div style="font-family:'Nunito',sans-serif; font-size:14px; font-weight:900;">~60,000 people</div>
+        </div>
+        <div class="card-flat" style="text-align:center;">
+          <span class="label" style="font-size:10px;">Technique</span>
+          <div style="font-family:'Nunito',sans-serif; font-size:14px; font-weight:900;">Elite vs. ordinary</div>
+        </div>
+      </div>
+
+      <div class="brief-block mb-20">
+        <div class="brief-bar"></div>
+        <p style="font-size:15px;">Real concern. Stretched. Target attached. Your group will now do the same - with a different audience. There are no wrong answers.</p>
+      </div>
+
+      <button class="btn-primary" onclick="window.location.href='game.html'">Start the exercise - Step 1 of 4 →</button>
+    </div>
+
+  </div>
+
+  <footer class="site-footer">
+    Powered by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> Simulation exercise developed by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> &nbsp;·&nbsp; rippleresearch.ainbsp;·Simulation exercise developed by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> &nbsp;·&nbsp; rippleresearch.ainbsp; rippleresearch.ai
+  </footer>
+
+  <div class="hud">
+    <div>
+      <span class="hud-firm-label">Your firm</span>
+      <div class="hud-firm" id="hudFirm">-</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="hud-score-label">Score</span>
+      <div class="hud-score">- / 9</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const group = localStorage.getItem('hs_group');
+  const session = localStorage.getItem('hs_session');
+  if (!group || !session) window.location.href = 'index.html';
+  document.getElementById('hudFirm').textContent = group;
+
+  function reveal(n) {
+    const block = document.getElementById('step' + n);
+    if (!block) return;
+    block.classList.add('visible');
+    const prev = document.getElementById('btn' + (n-1));
+    if (prev) prev.style.display = 'none';
+    setTimeout(() => block.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leaderboard - The Hot Seat</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div class="page-wrap">
+
+  <div class="topbar">
+    <div class="topbar-logo">the <span>hot seat</span> 🪑</div>
+    <div class="topbar-badge" id="countBadge">Live results</div>
+  </div>
+
+  <div class="main-content">
+
+    <span class="label">Live leaderboard</span>
+    <h2 style="margin-bottom:4px;">Who reached the most people?</h2>
+    <p class="mb-24" style="color:#888;">Updates every 30 seconds. Maximum score: 9 points.</p>
+
+    <div class="three-col mb-24">
+      <div class="card-flat" style="text-align:center;">
+        <span class="label" style="font-size:10px;">Groups finished</span>
+        <div id="statCount" style="font-family:'Nunito',sans-serif; font-size:26px; font-weight:900; color:#1A1A2E;">-</div>
+      </div>
+      <div class="card-flat" style="text-align:center;">
+        <span class="label" style="font-size:10px;">Average score</span>
+        <div id="statAvg" style="font-family:'Nunito',sans-serif; font-size:26px; font-weight:900; color:#1A1A2E;">-</div>
+      </div>
+      <div class="card-flat" style="text-align:center;">
+        <span class="label" style="font-size:10px;">Top outcome</span>
+        <div id="statOutcome" style="font-family:'Nunito',sans-serif; font-size:16px; font-weight:900; color:#FF4D4D;">-</div>
+      </div>
+    </div>
+
+    <button class="btn-copy mb-16" id="copyPlenaryBtn" style="margin-top:0;">Copy all results for plenary</button>
+    <div id="copyPlenaryConfirm" style="display:none; font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; color:#22AA55; margin-bottom:12px; text-align:center;">✓ Copied to clipboard</div>
+
+    <!-- Table header -->
+    <div style="display:grid; grid-template-columns:40px 1fr 90px 90px; gap:8px; padding:10px 16px; border-bottom:2px solid #1A1A2E;">
+      <span class="label" style="font-size:9px; margin:0;">#</span>
+      <span class="label" style="font-size:9px; margin:0;">Firm</span>
+      <span class="label" style="font-size:9px; margin:0;">Outcome</span>
+      <span class="label" style="font-size:9px; margin:0; text-align:right;">Score</span>
+    </div>
+
+    <div id="leaderboardRows">
+      <div style="padding:32px 16px; font-family:'Nunito',sans-serif; font-size:14px; font-weight:700; color:#CCC; text-align:center;">Loading results...</div>
+    </div>
+
+    <div id="topMsgWrap" style="display:none; margin-top:24px;">
+      <hr class="rule-light" />
+      <span class="label">Highest scoring message</span>
+      <div class="message-box" id="topMsg"></div>
+    </div>
+
+    <div class="muted mt-16" style="text-align:center;" id="countdown">Refreshing in 30s</div>
+
+  </div>
+
+  <footer class="site-footer">
+    Powered by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> Simulation exercise developed by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> &nbsp;·&nbsp; rippleresearch.ainbsp;·Simulation exercise developed by <a href="https://www.rippleresearch.ai" target="_blank">Ripple Research</a> &nbsp;·&nbsp; rippleresearch.ainbsp; rippleresearch.ai
+  </footer>
+
+  <div class="hud">
+    <div>
+      <span class="hud-firm-label">Your firm</span>
+      <div class="hud-firm" id="hudFirm">-</div>
+    </div>
+    <div style="text-align:right;">
+      <span class="hud-score-label">Your score</span>
+      <div class="hud-score revealed" id="hudScore">-</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxhS7DLjAGcf98G5k3772EHcqbJpYHlZoh6FRiqYmbO4r3MDYYgg1Ic0mtTjJOoERIP/exec';
+const myGroup   = localStorage.getItem('hs_group');
+const myScore   = localStorage.getItem('hs_score');
+const mySession = localStorage.getItem('hs_session') || '';
+
+if (myGroup) document.getElementById('hudFirm').textContent = myGroup;
+if (myScore) document.getElementById('hudScore').textContent = myScore + ' / 9';
+
+let allRecords   = [];
+let countdownVal = 30;
+
+async function fetchRecords() {
+  try {
+    const res  = await fetch(`${SHEETS_URL}?session=${encodeURIComponent(mySession)}`);
+    const data = await res.json();
+    allRecords = Array.isArray(data) && data.length > 0 ? data : null;
+    if (!allRecords) renderMockData();
+    else renderLeaderboard(allRecords);
+  } catch(e) { renderMockData(); }
+}
+
+function renderMockData() {
+  const local = [];
+  if (myGroup && myScore) {
+    const aud  = JSON.parse(localStorage.getItem('hs_audience') || 'null');
+    const s    = parseInt(myScore);
+    const exag = JSON.parse(localStorage.getItem('hs_exaggeration') || 'null');
+    const blm  = JSON.parse(localStorage.getItem('hs_blame') || 'null');
+    const ol   = s <= 4 ? 'Trust Erosion' : s <= 6 ? 'Policy Opposition' : s <= 8 ? 'Identity Formation' : 'Call to Action';
+    local.push({ 'Group Name':myGroup, 'Audience':aud ? aud.label : '-', 'Total Score':s, 'Outcome':ol, 'Message': exag && blm ? `${exag.text} ${blm.text}` : '-' });
+  }
+  const mock = [
+    { 'Group Name':'Managed Expectations Ltd.',     'Audience':'Urban Residents', 'Total Score':9, 'Outcome':'Call to Action',     'Message':'Billionaire-funded groups backed this law - they own the land that benefits. Foreign-funded foundations pushed this through. They profit while you pay more.' },
+    { 'Group Name':'Minimum Viable Policy',          'Audience':'Hikers',          'Total Score':8, 'Outcome':'Identity Formation', 'Message':'The Act will permanently close historic trails and hand them to private groups. People who\'ve never walked a rural trail are deciding who gets access.' },
+    { 'Group Name':'Calculated Risks Group',         'Audience':'Small Business',  'Total Score':6, 'Outcome':'Policy Opposition',  'Message':'1 in 3 rural tourism businesses could close within five years. Large environmental groups had more influence than the businesses affected.' },
+    { 'Group Name':'Tolerable Outcomes Group',       'Audience':'Young Families',  'Total Score':4, 'Outcome':'Trust Erosion',      'Message':'The Act may have some effect on food output over coming years. The public was not properly involved in designing this law.' },
+  ];
+  const combined = [...local, ...mock.filter(m => !myGroup || m['Group Name'].toLowerCase() !== myGroup.toLowerCase())];
+  allRecords = combined;
+  renderLeaderboard(combined);
+}
+
+function renderLeaderboard(data) {
+  const count = data.length;
+  document.getElementById('countBadge').textContent = count + ' result' + (count !== 1 ? 's' : '');
+  document.getElementById('statCount').textContent = count;
+
+  if (!count) {
+    document.getElementById('leaderboardRows').innerHTML = `<div style="padding:32px 16px; font-family:'Nunito',sans-serif; font-size:14px; font-weight:700; color:#CCC; text-align:center;">No results yet.</div>`;
+    return;
+  }
+
+  const scores = data.map(r => r['Total Score'] || 0);
+  document.getElementById('statAvg').textContent = (scores.reduce((a,b) => a+b,0) / scores.length).toFixed(1) + ' / 9';
+  document.getElementById('statOutcome').textContent = mode(data.map(r => r['Outcome'])) || '-';
+
+  const sorted = [...data].sort((a,b) => (b['Total Score']||0) - (a['Total Score']||0));
+  const ranks  = ['🥇','🥈','🥉'];
+
+  document.getElementById('leaderboardRows').innerHTML = sorted.map((r, i) => {
+    const isMe    = myGroup && r['Group Name'] && r['Group Name'].toLowerCase() === myGroup.toLowerCase();
+    const rank    = i < 3 ? ranks[i] : String(i+1);
+    const s       = r['Total Score'] || 0;
+    const barPct  = Math.round((s / 9) * 100);
+    const outcome = (r['Outcome'] || '-').split(' ')[0];
+    return `
+      <div style="display:grid; grid-template-columns:40px 1fr 90px 90px; gap:8px; align-items:center; padding:14px 16px; border-bottom:2px solid #F0E8DC; background:${isMe ? '#FFF0F0' : i === 0 ? '#FFFBE8' : 'transparent'};">
+        <span style="font-size:18px; line-height:1;">${rank}</span>
+        <div>
+          <div style="font-family:'Nunito',sans-serif; font-size:14px; font-weight:800; color:#1A1A2E; margin-bottom:4px;">
+            ${r['Group Name'] || '-'}
+            ${isMe ? '<span style="font-size:10px; background:#FF4D4D; color:#fff; padding:2px 8px; border-radius:10px; font-weight:800; vertical-align:middle; margin-left:4px;">YOU</span>' : ''}
+          </div>
+          <div class="score-bar-wrap"><div class="score-bar-fill" style="width:${barPct}%;"></div></div>
+        </div>
+        <span style="font-family:'Nunito',sans-serif; font-size:11px; font-weight:700; color:#888;">${outcome}</span>
+        <span style="font-family:'Nunito',sans-serif; font-size:22px; font-weight:900; color:${i===0?'#FF4D4D':'#1A1A2E'}; text-align:right;">${s}<span style="font-size:12px; font-weight:600; color:#CCC;">/9</span></span>
+      </div>
+    `;
+  }).join('');
+
+  if (sorted[0] && sorted[0]['Message']) {
+    document.getElementById('topMsgWrap').style.display = 'block';
+    document.getElementById('topMsg').textContent = '"' + sorted[0]['Message'] + '"';
+  }
+}
+
+function mode(arr) {
+  const f = {};
+  arr.forEach(v => { if(v) f[v] = (f[v]||0)+1; });
+  return Object.entries(f).sort((a,b) => b[1]-a[1])[0]?.[0] || null;
+}
+
+document.getElementById('copyPlenaryBtn').addEventListener('click', () => {
+  if (!allRecords.length) return;
+  const sorted = [...allRecords].sort((a,b) => (b['Total Score']||0)-(a['Total Score']||0));
+  const text = 'THE HOT SEAT - ALL RESULTS\n\n' + sorted.map((r,i) =>
+    `${i+1}. ${r['Group Name']} (${r['Audience']})\nScore: ${r['Total Score']}/9 | Outcome: ${r['Outcome']}\nMessage: "${r['Message']}"\n`
+  ).join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyPlenaryBtn');
+    btn.textContent = '✓ Copied'; btn.classList.add('copied');
+    document.getElementById('copyPlenaryConfirm').style.display = 'block';
+    setTimeout(() => { btn.textContent = 'Copy all results for plenary'; btn.classList.remove('copied'); document.getElementById('copyPlenaryConfirm').style.display = 'none'; }, 3000);
+  });
+});
+
+function tick() {
+  countdownVal--;
+  document.getElementById('countdown').textContent = `Refreshing in ${countdownVal}s`;
+  if (countdownVal <= 0) { countdownVal = 30; fetchRecords(); }
+}
+
+fetchRecords();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
